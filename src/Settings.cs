@@ -14,7 +14,7 @@ namespace Arterial
         [ModOptionSlider, ModOption("Bleeding duration", "How long wounds bleed. At 100% one open artery runs dry in about 50 seconds. Longer also means a slower death.", nameof(Amounts), order = 2, saveValue = true)]
         public static float Duration = 1f;
 
-        [ModOptionSlider, ModOption("Blood loss damage", "How much open arteries weaken and hurt enemies. 100% kills even an unhurt enemy once the blood runs out. Off: bleeding only shows, and nobody clutches their neck.", nameof(Damages), order = 3, saveValue = true)]
+        [ModOptionSlider, ModOption("Blood loss damage", "How much open arteries weaken and hurt enemies. 100% kills even an unhurt enemy once the blood runs out. Off: bleeding only shows, and nobody clutches their neck or kneels.", nameof(Damages), order = 3, saveValue = true)]
         public static float Damage = 1f;
 
         public static ModOptionBool[] OnOff() => new[] { new ModOptionBool("Off", false), new ModOptionBool("On", true) };

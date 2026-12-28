@@ -57,6 +57,7 @@ namespace Arterial
             bool artery = deep && (part.type & ArteryParts) != 0;
             // By then the body has moved on, so ask where the blade went in.
             Vector3 entry = damage.penetrationJoint ? hit.GetPiercedObjectWorldAnchor() : hit.contactPoint;
+            if (artery && !stab && part.type == RagdollPart.Type.Neck) weakness.NeckCut();
             Add(part, entry, hit.contactNormal, artery, deep ? DeepFlow : ShallowFlow);
             Debug.Log($"[Arterial] {(artery ? "artery" : deep ? "deep" : "shallow")}: {damage.damageType} on {part.type}, {speed:0.0} m/s");
         }
@@ -94,7 +95,10 @@ namespace Arterial
         }
 
         /// <summary>Undoes what the blood loss did to the victim, for when they die, vanish or the mod is turned off.</summary>
-        public void Release() => weakness.Release();
+        public void Release(bool dying = false) => weakness.Release(dying);
+
+        /// <summary>See <see cref="Weakness.Spare"/>.</summary>
+        public void Spare(CollisionInstance hit) => weakness.Spare(hit);
 
         public void Update()
         {

@@ -53,13 +53,16 @@ namespace Arterial
         // On start, because the game reports no end for a hit that kills.
         private static void OnHit(Creature creature, CollisionInstance hit, EventTime time)
         {
-            if (time == EventTime.OnStart && !creature.isPlayer) Of(creature).Hit(hit);
+            if (time != EventTime.OnStart || creature.isPlayer) return;
+            Body body = Of(creature);
+            body.Hit(hit);
+            body.Spare(hit); // the game takes the damage off right after this
         }
 
         // Starts the heart of someone killed without a wound, so that a head cut off right after still spurts.
         private static void OnKill(Creature creature, Player player, CollisionInstance hit, EventTime time)
         {
-            if (time == EventTime.OnStart && !creature.isPlayer) Of(creature).Release();
+            if (time == EventTime.OnStart && !creature.isPlayer) Of(creature).Release(dying: true);
         }
 
         private static void OnSliced(RagdollPart part, EventTime time)

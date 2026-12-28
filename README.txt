@@ -1,4 +1,4 @@
-ARTERIAL 0.3.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
+ARTERIAL 0.4.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
 By Bear992299
 ===========================================================================
 
@@ -14,7 +14,9 @@ What it does
     Shallow cuts ooze but do no extra damage.
   - Press on a wound to slow it to a quarter: grab the body there, or squeeze your empty hand on it.
     Grabbing the neck still strangles, as in the normal game.
-  - An enemy with a cut neck artery drops what they hold and clutches their neck, which slows the bleeding a little.
+  - Slash a neck, and the enemy drops what they hold, clutches their neck, slowly sinks to their knees and bleeds out
+    there, in about 12 seconds. The first cut leaves them half their health for this, however hard you hit.
+    Cutting the head off still kills at once, and so can the next hit.
   - Works on enemies and dead bodies, not on you.
 
 Settings, in the book under Mods > Arterial
@@ -23,7 +25,7 @@ Settings, in the book under Mods > Arterial
   Bleeding duration    25% to 200%. Longer also means a slower death.
   Blood loss damage    Off to 200%. At 100% one open artery kills an unhurt enemy in about 50 seconds, sooner if they
                        are already hurt. Below 100% an unhurt enemy can survive it.
-                       Off: bleeding only shows, and nobody clutches their neck.
+                       Off: bleeding only shows, and nobody clutches their neck or kneels.
 
 Other blood mods
   They still make their own blood on the same wounds, so you get both. With Realistic Blood installed, turn off its
@@ -39,4 +41,4 @@ Building
   .\build.ps1              makes build\Arterial.dll and Arterial.zip (needs the .NET SDK and the game)
   .\build.ps1 -Install     also copies the mod into the game
   dotnet run --project tests     checks the heartbeat without the game
-  bash game-test/run.sh <new name> neck|body     cuts enemies in the real game and takes pictures (moves your other mods aside, then back)
+  bash game-test/run.sh <new name> neck|body|bleed|press|after     cuts enemies in the real game and takes pictures (moves your other mods aside, then back)
