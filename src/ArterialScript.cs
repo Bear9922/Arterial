@@ -6,12 +6,7 @@ namespace Arterial
     /// <summary>Entry point: passes the game's hits, cuts and deaths on to the bodies.</summary>
     public class ArterialScript : ThunderScript
     {
-        [ModOption("Mod enabled", "Off: wounds bleed as they do in the normal game.", nameof(OnOff), saveValue = true)]
-        public static bool ModEnabled = true;
-
         private static readonly List<Body> Bodies = new List<Body>();
-
-        public static ModOptionBool[] OnOff() => new[] { new ModOptionBool("Off", false), new ModOptionBool("On", true) };
 
         public override void ScriptEnable()
         {
@@ -27,18 +22,25 @@ namespace Arterial
             EventManager.onCreatureKill -= OnKill;
             EventManager.onRagdollSliced -= OnSliced;
             EventManager.onCreatureDespawn -= OnDespawn;
-            Bodies.Clear();
+            Clear();
         }
 
         public override void ScriptUpdate()
         {
-            if (!ModEnabled || !GameManager.CheckContentActive(BuildSettings.ContentFlag.Blood))
+            if (!Settings.ModEnabled || !GameManager.CheckContentActive(BuildSettings.ContentFlag.Blood))
             {
-                Bodies.Clear();
+                Clear();
                 return;
             }
             Bodies.RemoveAll(b => b.creature == null);
-            foreach (Body body in Bodies) body.Update();
+            // Backwards, because someone who bleeds to death may be removed on the spot.
+            for (int i = Bodies.Count - 1; i >= 0; i--) if (i < Bodies.Count) Bodies[i].Update();
+        }
+
+        private static void Clear()
+        {
+            foreach (Body body in Bodies) body.Release();
+            Bodies.Clear();
         }
 
         private static Body Of(Creature creature)
@@ -57,7 +59,7 @@ namespace Arterial
         // Starts the heart of someone killed without a wound, so that a head cut off right after still spurts.
         private static void OnKill(Creature creature, Player player, CollisionInstance hit, EventTime time)
         {
-            if (time == EventTime.OnStart && !creature.isPlayer) Of(creature);
+            if (time == EventTime.OnStart && !creature.isPlayer) Of(creature).Release();
         }
 
         private static void OnSliced(RagdollPart part, EventTime time)
@@ -65,6 +67,10 @@ namespace Arterial
             if (time == EventTime.OnEnd && !part.ragdoll.creature.isPlayer) Of(part.ragdoll.creature).Sliced(part);
         }
 
-        private static void OnDespawn(Creature creature, EventTime time) => Bodies.RemoveAll(b => b.creature == creature);
+        private static void OnDespawn(Creature creature, EventTime time)
+        {
+            Bodies.Find(b => b.creature == creature)?.Release();
+            Bodies.RemoveAll(b => b.creature == creature);
+        }
     }
 }

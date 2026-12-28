@@ -7,7 +7,7 @@ using Arterial;
 void Check(bool ok, string what) { if (!ok) throw new Exception("FAILED: " + what); Console.WriteLine("ok  " + what); }
 
 // Start time and peak of every spurt until the heart stops, at 90 frames a second.
-List<(float at, float peak)> Bleed(int arteries, bool dead, out float stopped)
+List<(float at, float peak)> Bleed(float arteries, bool dead, out float stopped, float duration = 1f)
 {
     var heart = new Heart();
     var spurts = new List<(float at, float peak)>();
@@ -16,7 +16,7 @@ List<(float at, float peak)> Bleed(int arteries, bool dead, out float stopped)
     {
         float time = frame / 90f;
         if (time > 300f) { stopped = float.PositiveInfinity; return spurts; }
-        float push = heart.Tick(1f / 90f, arteries, dead);
+        float push = heart.Tick(1f / 90f, arteries, dead, duration);
         if (heart.Stopped) { stopped = time; return spurts; }
         if (push > 0f && !flowing) spurts.Add((time, push));
         else if (push > 0f) spurts[^1] = (spurts[^1].at, Math.Max(spurts[^1].peak, push));
@@ -35,3 +35,12 @@ foreach (var (arteries, dead, name, min, max) in new[] { (1, false, "one artery"
 }
 Bleed(0, false, out float never);
 Check(float.IsPositiveInfinity(never), "no artery: the heart keeps going");
+
+Bleed(1, false, out float open);
+Bleed(0.25f, false, out float pressed);
+Check(pressed > open * 3f, $"a pressed artery: lasts {pressed:0} s instead of {open:0} s");
+Bleed(1, false, out float doubled, 2f);
+Check(Math.Abs(doubled / open - 2f) < 0.1f, $"duration 200%: lasts {doubled:0} s instead of {open:0} s");
+Bleed(1, true, out float dying);
+Bleed(1, true, out float dyingLong, 2f);
+Check(dyingLong > dying * 1.8f, $"duration 200%, killed: lasts {dyingLong:0} s instead of {dying:0} s");

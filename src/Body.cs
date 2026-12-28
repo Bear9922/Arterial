@@ -14,6 +14,7 @@ namespace Arterial
             public bool artery;
             public float flow; // drops per second when oozing
             public float age;
+            public float open = 1f; // less while a hand presses on it
         }
 
         // Speeds in m/s. The game sinks a blade in from 3 m/s, so that alone does not mean a deep cut.
@@ -22,16 +23,20 @@ namespace Arterial
         private const float SpurtFlow = 1100f, SpurtSpeed = 3.2f;
         private const float SameWound = 0.05f, SameSwing = 0.5f; // metres, seconds
         private const int MaxWounds = 8;
+        private const float HandReach = 0.15f; // metres from the player's palm to a wound it can press shut
+        private const float PlayerPress = 0.25f, OwnPress = 0.6f; // share of the blood that still gets past the hands
         private const RagdollPart.Type ArteryParts = RagdollPart.Type.Neck | RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm
             | RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg;
 
         public readonly Creature creature;
         private readonly Heart heart = new Heart();
         private readonly List<Wound> wounds = new List<Wound>();
+        private readonly Weakness weakness;
 
         public Body(Creature creature)
         {
             this.creature = creature;
+            weakness = new Weakness(creature);
             if (creature.isKilled) heart.Stop();
         }
 
@@ -88,20 +93,46 @@ namespace Arterial
             wound.age = 0f;
         }
 
+        /// <summary>Undoes what the blood loss did to the victim, for when they die, vanish or the mod is turned off.</summary>
+        public void Release() => weakness.Release();
+
         public void Update()
         {
-            wounds.RemoveAll(w => w.part == null || w.part.isSliced || (w.artery ? heart.Stopped : w.age > OozeSeconds));
-            int arteries = 0;
-            foreach (Wound w in wounds) if (w.artery) arteries++;
-            float push = heart.Tick(Time.deltaTime, arteries, creature.isKilled);
+            wounds.RemoveAll(w => w.part == null || w.part.isSliced || (w.artery ? heart.Stopped : w.age > OozeSeconds * Settings.Duration));
+            float arteries = 0f;
+            bool neckOpen = false;
+            foreach (Wound w in wounds)
+            {
+                bool neck = w.part.type == RagdollPart.Type.Neck;
+                w.open = Pressed(w.part.transform.TransformPoint(w.position)) ? PlayerPress : neck && weakness.Clutching ? OwnPress : 1f;
+                if (!w.artery) continue;
+                arteries += w.open;
+                neckOpen |= neck;
+            }
+            float push = heart.Tick(Time.deltaTime, arteries, creature.isKilled, Settings.Duration);
+            float reach = Mathf.Sqrt(Settings.Strength); // twice the speed would throw four times as far
             foreach (Wound w in wounds)
             {
                 w.age += Time.deltaTime;
                 Vector3 direction = w.part.transform.TransformDirection(w.direction);
                 Vector3 position = w.part.transform.TransformPoint(w.position) + direction * 0.01f;
-                if (w.artery) Drops.Emit(position, direction, SpurtFlow * push, SpurtSpeed * push, 0.08f);
-                else Drops.Emit(position, direction, w.flow * (1f - w.age / OozeSeconds), 0.15f, 0.5f);
+                if (w.artery) Drops.Emit(position, direction, SpurtFlow * push * w.open * Settings.Strength, SpurtSpeed * push * w.open * reach, 0.08f);
+                else Drops.Emit(position, direction, w.flow * w.open * (1f - w.age / (OozeSeconds * Settings.Duration)), 0.15f, 0.5f);
             }
+            weakness.Update(heart.Strength, neckOpen); // last, because it can kill, and that can add wounds
+        }
+
+        // A player's hand on the wound: holding that spot of the body, or an empty hand squeezed on it.
+        private static bool Pressed(Vector3 wound)
+        {
+            Creature player = Player.currentCreature;
+            return player != null && (Presses(player.handLeft, wound) || Presses(player.handRight, wound));
+        }
+
+        private static bool Presses(RagdollHand hand, Vector3 wound)
+        {
+            if (hand == null || hand.playerHand == null || (hand.grip.position - wound).sqrMagnitude > HandReach * HandReach) return false;
+            return hand.grabbedHandle != null ? hand.grabbedHandle is HandleRagdoll : hand.playerHand.controlHand.gripPressed;
         }
     }
 }

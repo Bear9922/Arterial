@@ -1,4 +1,4 @@
-ARTERIAL 0.2.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
+ARTERIAL 0.3.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
 By Bear992299
 ===========================================================================
 
@@ -10,9 +10,20 @@ What it does
   - Shallow cuts ooze for about 20 seconds. Deep wounds to the head, torso, hands and feet have no artery to hit,
     so they ooze too, but faster.
   - Fire blades seal the wound, so it doesn't bleed. Blunt weapons don't make wounds bleed.
-  - Works on enemies and dead bodies, not on you. Only looks change: bleeding does no damage.
+  - Open arteries cost enemies health. As the blood runs out they slow down, stagger, collapse and die.
+    Shallow cuts ooze but do no extra damage.
+  - Press on a wound to slow it to a quarter: grab the body there, or squeeze your empty hand on it.
+    Grabbing the neck still strangles, as in the normal game.
+  - An enemy with a cut neck artery drops what they hold and clutches their neck, which slows the bleeding a little.
+  - Works on enemies and dead bodies, not on you.
 
-Turn it off in the book: Mods > Arterial.
+Settings, in the book under Mods > Arterial
+  Mod enabled          On or Off.
+  Spurt strength       25% to 200%. How much blood a spurt throws, and how far.
+  Bleeding duration    25% to 200%. Longer also means a slower death.
+  Blood loss damage    Off to 200%. At 100% one open artery kills an unhurt enemy in about 50 seconds, sooner if they
+                       are already hurt. Below 100% an unhurt enemy can survive it.
+                       Off: bleeding only shows, and nobody clutches their neck.
 
 Other blood mods
   They still make their own blood on the same wounds, so you get both. With Realistic Blood installed, turn off its

@@ -21,7 +21,7 @@ $sdk = Get-ChildItem "$env:ProgramFiles\dotnet\sdk" -Directory |
 if (-not $sdk) { throw "No .NET SDK with Roslyn found. Install the .NET SDK." }
 $csc = Join-Path $sdk.FullName "Roslyn\bincore\csc.dll"
 
-$refs = "mscorlib","System","System.Core","netstandard","UnityEngine","UnityEngine.CoreModule","UnityEngine.PhysicsModule","UnityEngine.ParticleSystemModule",
+$refs = "mscorlib","System","System.Core","netstandard","UnityEngine","UnityEngine.CoreModule","UnityEngine.PhysicsModule","UnityEngine.ParticleSystemModule","UnityEngine.AnimationModule","UnityEngine.AIModule",
         "ThunderRoad" |
     ForEach-Object { "-r:" + (Join-Path $managed "$_.dll") }
 

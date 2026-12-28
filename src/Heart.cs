@@ -22,16 +22,19 @@ namespace Arterial
 
         public void Stop() => blood = 0f;
 
-        /// <summary>Moves on by some seconds. Returns how hard blood is pushed out right now, 0 to 1.</summary>
-        public float Tick(float seconds, int arteries, bool dead)
+        /// <summary>
+        /// Moves on by some seconds. Arteries: how many are open, where a pressed one counts as part of one.
+        /// Duration: how many times longer the blood lasts. Returns how hard blood is pushed out right now, 0 to 1.
+        /// </summary>
+        public float Tick(float seconds, float arteries, bool dead, float duration = 1f)
         {
-            if (dead) blood -= seconds / DeathSeconds;
+            if (dead) blood -= seconds / (DeathSeconds * duration);
             if (Stopped) return 0f;
             phase += seconds * Bpm / 60f;
             if (phase >= 1f)
             {
                 phase %= 1f;
-                blood *= (float)Math.Pow(1f - LossPerBeat, arteries);
+                blood *= (float)Math.Pow(1f - LossPerBeat, arteries / duration);
             }
             return phase < Squeeze ? (float)Math.Sin(Math.PI * phase / Squeeze) * (0.35f + 0.65f * Strength) : 0f;
         }
