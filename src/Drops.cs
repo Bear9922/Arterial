@@ -35,7 +35,7 @@ namespace Arterial
                     // Spread along the path of this frame, or the stream shows as clumps.
                     position = position + velocity * (Random.value * Time.deltaTime),
                     velocity = velocity,
-                    startSize = Random.Range(0.008f, 0.022f),
+                    startSize = Random.Range(0.003f, 0.009f),
                     startLifetime = 2f
                 }, 1);
             }
@@ -61,6 +61,7 @@ namespace Arterial
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.gravityModifier = 1f;
             main.maxParticles = 3000;
+            main.startColor = new Color(0.55f, 0f, 0f);
             ParticleSystem.EmissionModule emission = particles.emission;
             emission.enabled = false;
             ParticleSystem.ShapeModule shape = particles.shape;
@@ -72,14 +73,37 @@ namespace Arterial
             collision.quality = ParticleSystemCollisionQuality.Low;
             collision.sendCollisionMessages = true;
             var look = copy.GetComponent<ParticleSystemRenderer>();
+            // The game's splash pictures are thin webs that vanish at this size, so its blood material gets a solid drop.
+            look.sharedMaterial = new Material(look.sharedMaterial);
+            look.sharedMaterial.SetTexture("_Texture", Drop());
+            look.sharedMaterial.SetTexture("_Normal", null);
+            look.sharedMaterial.SetFloat("_Smoothness", 0.2f); // flat drops at the game's 0.87 flash white in the light
+            look.sharedMaterial.SetColor("_SpecularColor", Color.black);
+            ParticleSystem.TextureSheetAnimationModule sheet = particles.textureSheetAnimation;
+            sheet.enabled = false;
             look.renderMode = ParticleSystemRenderMode.Stretch;
-            look.velocityScale = 0.035f;
-            look.lengthScale = 1.2f;
+            look.velocityScale = 0.012f;
+            look.lengthScale = 1f;
 
             copy.AddComponent<Drops>();
             particles.Play();
             system = particles;
             Debug.Log("[Arterial] Blood drops ready.");
+        }
+
+        private static Texture2D Drop()
+        {
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, name = "Arterial drop" };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float fromMiddle = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f).magnitude / (size / 2f);
+                float solid = Mathf.Clamp01((1f - fromMiddle) * 4f);
+                texture.SetPixel(x, y, new Color(solid, solid, solid, solid));
+            }
+            texture.Apply(true, true);
+            return texture;
         }
 
         private void OnParticleCollision(GameObject other)

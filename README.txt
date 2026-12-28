@@ -1,4 +1,4 @@
-ARTERIAL 0.1.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
+ARTERIAL 0.2.0 - Blade & Sorcery mod (PC VR, made for game version 1.4.1)
 By Bear992299
 ===========================================================================
 
@@ -28,3 +28,4 @@ Building
   .\build.ps1              makes build\Arterial.dll and Arterial.zip (needs the .NET SDK and the game)
   .\build.ps1 -Install     also copies the mod into the game
   dotnet run --project tests     checks the heartbeat without the game
+  bash game-test/run.sh <new name> neck|body     cuts enemies in the real game and takes pictures (moves your other mods aside, then back)

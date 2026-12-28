@@ -18,9 +18,9 @@ namespace Arterial
 
         // Speeds in m/s. The game sinks a blade in from 3 m/s, so that alone does not mean a deep cut.
         private const float DeepSlash = 5f, DeepNeckSlash = 3f;
-        private const float OozeSeconds = 20f, ShallowFlow = 6f, DeepFlow = 18f;
-        private const float SpurtFlow = 220f, SpurtSpeed = 3.2f;
-        private const float SameWound = 0.05f;
+        private const float OozeSeconds = 20f, ShallowFlow = 4f, DeepFlow = 10f;
+        private const float SpurtFlow = 1100f, SpurtSpeed = 3.2f;
+        private const float SameWound = 0.05f, SameSwing = 0.5f; // metres, seconds
         private const int MaxWounds = 8;
         private const RagdollPart.Type ArteryParts = RagdollPart.Type.Neck | RagdollPart.Type.LeftArm | RagdollPart.Type.RightArm
             | RagdollPart.Type.LeftLeg | RagdollPart.Type.RightLeg;
@@ -69,6 +69,13 @@ namespace Arterial
         private void Add(RagdollPart part, Vector3 position, Vector3 direction, bool artery, float flow)
         {
             Vector3 local = part.transform.InverseTransformPoint(position);
+            // One swing makes about ten hits along the skin, but a limb has one artery: it spurts from the newest cut.
+            Wound open = artery ? wounds.Find(w => w.artery && w.part.type == part.type) : null;
+            if (open != null)
+            {
+                artery = open.age > SameSwing;
+                open.artery = !artery;
+            }
             Wound wound = wounds.Find(w => w.part == part && (w.position - local).sqrMagnitude < SameWound * SameWound);
             if (wound == null)
             {
